@@ -1155,6 +1155,22 @@ async function startServer() {
     );
   }
 
+  // Lets the Android APK (native/android) open the site full screen without a browser address bar
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    res.json([
+      {
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: {
+          namespace: 'android_app',
+          package_name: 'app.smvoter',
+          sha256_cert_fingerprints: [
+            'BA:83:A1:31:95:F3:9C:92:D7:6B:D0:59:C8:26:33:1D:A7:08:15:4E:D3:0B:2A:E4:6E:FC:3F:AD:5F:11:16:76',
+          ],
+        },
+      },
+    ]);
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, hasApiKey: Boolean(process.env.GEMINI_API_KEY) });
   });

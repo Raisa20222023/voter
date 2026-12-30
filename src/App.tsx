@@ -1403,9 +1403,10 @@ export default function App() {
 
         <div className="relative max-w-[900px] mx-auto flex flex-col items-center">
           {/* App Badge Emblem (5-tap opens Admin Panel just like original Et!) */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 mb-2">
           <div
             onClick={handleHeaderBadgeTap}
-            className="inline-flex items-center gap-2 bg-white/15 border border-white/30 rounded-full py-[3px] pl-1 pr-3 mb-2 text-[13px] font-extrabold select-none cursor-default"
+            className="inline-flex items-center gap-2 bg-white/15 border border-white/30 rounded-full py-[3px] pl-1 pr-3 text-[13px] font-extrabold select-none cursor-default"
           >
             <svg
               viewBox="0 0 512 512"
@@ -1433,6 +1434,26 @@ export default function App() {
               />
             </svg>
             <span>ভোটার অনুসন্ধান</span>
+          </div>
+
+          {/* Installable Android / Windows downloads, hidden once running as an installed app */}
+          {!window.matchMedia('(display-mode: standalone)').matches &&
+            [
+              { label: 'APK', file: 'sm-voter.apk', title: 'অ্যান্ড্রয়েড অ্যাপ ডাউনলোড' },
+              { label: 'EXE', file: 'sm-voter-setup.exe', title: 'উইন্ডোজ অ্যাপ ডাউনলোড' },
+            ].map((d) => (
+              <a
+                key={d.label}
+                href={`/downloads/${d.file}`}
+                download={d.file}
+                title={d.title}
+                aria-label={d.title}
+                className="inline-flex items-center gap-1 h-[34px] px-3 rounded-full bg-white text-[#083f4a] text-[13px] font-extrabold shadow-sm hover:bg-[#a7f3d0]"
+              >
+                <span aria-hidden="true">⬇</span>
+                {d.label}
+              </a>
+            ))}
           </div>
 
           <h1 className="text-[22px] sm:text-[28px] font-extrabold leading-snug tracking-normal">
