@@ -181,6 +181,8 @@ export async function clearAllCloudVoterData(): Promise<boolean> {
 }
 
 export async function syncVoterDataFromCloud(options?: {
+  access?: { code: string; deviceCode: string };
+  adminToken?: string;
   force?: boolean;
   onProgress?: (progress: CloudSyncProgress) => void;
   onBatchReady?: () => void;
@@ -210,9 +212,16 @@ export async function syncVoterDataFromCloud(options?: {
     percent: 5,
   });
 
+  const headers: Record<string, string> = {};
+  if (options?.adminToken) headers.Authorization = `Bearer ${options.adminToken}`;
+  if (options?.access) {
+    headers['X-Access-Code'] = options.access.code;
+    headers['X-Device-Code'] = options.access.deviceCode;
+  }
+
   let catalog: ServerCatalogResponse | null = null;
   try {
-    const resp = await fetch('/api/public/voter-catalog', { cache: 'no-store' });
+    const resp = await fetch('/api/public/voter-catalog', { cache: 'no-store', headers });
     if (!resp.ok) {
       return { downloadedBatches: 0, removedBatches: 0, cloudBatchCount: 0, geoAdded: 0 };
     }
@@ -253,6 +262,7 @@ export async function syncVoterDataFromCloud(options?: {
     try {
       const resp = await fetch(`/api/public/voter-batches/${encodeURIComponent(sb.id)}`, {
         cache: 'no-store',
+        headers,
       });
       if (resp.ok) {
         const data = (await resp.json()) as {
@@ -316,7 +326,7 @@ export async function syncVoterDataFromCloud(options?: {
   const hasLocalGeos = getGeoOverrides().length > 0;
   if (serverGeoVer > 0 && (serverGeoVer !== localGeoVer || !hasLocalGeos)) {
     try {
-      const geoResp = await fetch('/api/public/geo-overrides', { cache: 'no-store' });
+      const geoResp = await fetch('/api/public/geo-overrides', { cache: 'no-store', headers });
       if (geoResp.ok) {
         const geoData = (await geoResp.json()) as {
           version?: number;

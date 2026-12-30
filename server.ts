@@ -1102,6 +1102,34 @@ function requireAdminAuth(
   next();
 }
 
+// Voter data is personal: only a logged-in admin or an active, device-bound access key may read it
+function requireVoterAccess(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+): void {
+  cleanupExpiredSessions();
+  const token = extractBearerToken(req);
+  if (token && adminSessions.has(token)) {
+    next();
+    return;
+  }
+  const code = String(req.headers['x-access-code'] || '').trim();
+  const deviceCode = String(req.headers['x-device-code'] || '').trim().toUpperCase();
+  const keyRec = code ? findLocalAccessKey(code) : undefined;
+  if (
+    !keyRec ||
+    keyRec.revoked ||
+    !deviceCode ||
+    keyRec.boundDeviceId?.toUpperCase() !== deviceCode ||
+    (typeof keyRec.expiresAt === 'number' && Date.now() >= keyRec.expiresAt)
+  ) {
+    res.status(401).json({ error: 'ভোটার তথ্য দেখতে সক্রিয় এক্সেস কি প্রয়োজন।' });
+    return;
+  }
+  next();
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '120mb' }));
@@ -1144,13 +1172,13 @@ async function startServer() {
     });
   });
 
-  // Public Gzip-compressed Voter & Geo Catalog endpoints (Zero Firebase, Zero Quota Limits)
-  app.get('/api/public/voter-catalog', (_req, res) => {
+  // Gzip-compressed Voter & Geo Catalog endpoints (admin or active access key only)
+  app.get('/api/public/voter-catalog', requireVoterAccess, (_req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.json(voterCatalog);
   });
 
-  app.get('/api/public/voter-batches/:batchId', (req, res) => {
+  app.get('/api/public/voter-batches/:batchId', requireVoterAccess, (req, res) => {
     const safeId = sanitizeServerId(String(req.params.batchId || ''), '');
     if (!safeId) {
       res.status(400).json({ error: 'Invalid batch ID' });
@@ -1164,7 +1192,7 @@ async function startServer() {
     sendPrecompressedJson(req, res, fs.readFileSync(batchFile));
   });
 
-  app.get('/api/public/geo-overrides', (req, res) => {
+  app.get('/api/public/geo-overrides', requireVoterAccess, (req, res) => {
     if (!fs.existsSync(GEO_OVERRIDES_GZ_PATH)) {
       res.json({ version: voterCatalog.geoVersion, entries: [] });
       return;

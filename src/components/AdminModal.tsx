@@ -68,6 +68,7 @@ interface AdminModalProps {
   defaultUnion?: string;
   onSaveSettings: (next: SiteSettings) => void;
   onDataChanged: (target?: SavedLocationTarget) => void;
+  dataVersion: number;
   onSessionExpired: () => void;
   onClose: () => void;
   onToast: (msg: string) => void;
@@ -102,6 +103,7 @@ export function AdminModal({
   defaultUnion,
   onSaveSettings,
   onDataChanged,
+  dataVersion,
   onSessionExpired,
   onClose,
   onToast,
@@ -185,6 +187,10 @@ export function AdminModal({
   const [busyMsg, setBusyMsg] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [batches, setBatches] = useState<UploadBatchMeta[]>(() => getUploadedBatches());
+  // Batches downloaded after admin login show up without reopening the panel
+  useEffect(() => {
+    setBatches(getUploadedBatches());
+  }, [dataVersion]);
   const [totalUploaded, setTotalUploaded] = useState(() => getTotalUploadedVotersCount());
   const [geoStats, setGeoStats] = useState(() => getBuiltInGeoStats());
 
