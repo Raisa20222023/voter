@@ -1,0 +1,223 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'raisatelecom2022@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity validators matching firebase-blueprint.json
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'noticeEnabled', 'noticeText', 'bkashNumber', 'nagadNumber',
+          'whatsappNumber', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'noticeEnabled', 'noticeText', 'bkashNumber', 'nagadNumber',
+          'whatsappNumber', 'offlinePublicKeyJson', 'updatedBy', 'updatedAt'
+        ])
+        && data.noticeEnabled is bool
+        && data.noticeText is string && data.noticeText.size() <= 500
+        && data.bkashNumber is string && data.bkashNumber.size() <= 24 && data.bkashNumber.matches('^[0-9+\\-\\s]*$')
+        && data.nagadNumber is string && data.nagadNumber.size() <= 24 && data.nagadNumber.matches('^[0-9+\\-\\s]*$')
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 24 && data.whatsappNumber.matches('^[0-9+\\-\\s]*$')
+        && (!('offlinePublicKeyJson' in data) || data.offlinePublicKeyJson == null || (data.offlinePublicKeyJson is string && data.offlinePublicKeyJson.size() <= 2500))
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && isValidId(data.updatedBy)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAccessKey(data, keyCode) {
+      return data.keys().hasAll([
+          'code', 'durationLabel', 'createdAtMs', 'revoked', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'durationLabel', 'durationMs', 'createdAtMs', 'revoked',
+          'boundDeviceId', 'activatedAtMs', 'expiresAtMs', 'offlineToken',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.code is string && data.code == keyCode && data.code.size() >= 3 && data.code.size() <= 64 && data.code.matches('^[A-Z0-9_\\-]+$')
+        && data.durationLabel is string && data.durationLabel.size() >= 1 && data.durationLabel.size() <= 60
+        && (!('durationMs' in data) || data.durationMs == null || (data.durationMs is int && data.durationMs >= 60000))
+        && data.createdAtMs is int && data.createdAtMs > 0
+        && data.revoked is bool
+        && (!('boundDeviceId' in data) || data.boundDeviceId == null || (data.boundDeviceId is string && data.boundDeviceId.size() <= 80))
+        && (!('activatedAtMs' in data) || data.activatedAtMs == null || (data.activatedAtMs is int && data.activatedAtMs > 0))
+        && (!('expiresAtMs' in data) || data.expiresAtMs == null || (data.expiresAtMs is int && data.expiresAtMs > 0))
+        && (!('offlineToken' in data) || data.offlineToken == null || (data.offlineToken is string && data.offlineToken.size() <= 1500))
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVoterBatch(data, batchId) {
+      return data.keys().hasAll([
+          'id', 'fileName', 'uploadedAt', 'recordCount', 'chunkCount',
+          'seatId', 'district', 'isPublicCatalog', 'ownerUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'fileName', 'uploadedAt', 'recordCount', 'chunkCount',
+          'seatId', 'seatLabel', 'district', 'upazila', 'union',
+          'isPublicCatalog', 'ownerUid', 'createdAt'
+        ])
+        && data.id is string && data.id == batchId && isValidId(data.id)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 240
+        && data.uploadedAt is int && data.uploadedAt > 0
+        && data.recordCount is int && data.recordCount > 0
+        && data.chunkCount is int && data.chunkCount > 0
+        && data.seatId is string && data.seatId.size() >= 1 && data.seatId.size() <= 80
+        && (!('seatLabel' in data) || data.seatLabel == null || (data.seatLabel is string && data.seatLabel.size() <= 120))
+        && data.district is string && data.district.size() >= 1 && data.district.size() <= 80
+        && (!('upazila' in data) || data.upazila == null || (data.upazila is string && data.upazila.size() <= 120))
+        && (!('union' in data) || data.union == null || (data.union is string && data.union.size() <= 120))
+        && data.isPublicCatalog is bool
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && isValidId(data.ownerUid)
+        && data.createdAt == request.time;
+    }
+
+    function isValidVoterChunk(data, batchId) {
+      return data.batchId is string && data.batchId == batchId && isValidId(data.batchId)
+        && data.chunkIndex is int && data.chunkIndex >= 0
+        && data.count is int && data.count > 0
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && isValidId(data.ownerUid)
+        && data.createdAt == request.time
+        && (
+          (
+            data.keys().hasAll(['batchId', 'chunkIndex', 'count', 'codec', 'payload', 'ownerUid', 'createdAt'])
+            && data.keys().hasOnly(['batchId', 'chunkIndex', 'count', 'codec', 'payload', 'ownerUid', 'createdAt'])
+            && data.codec is string && data.codec == 'gzip-v1'
+            && data.count <= 10000
+            && data.payload is bytes && data.payload.size() > 0 && data.payload.size() <= 900000
+          )
+          ||
+          (
+            data.keys().hasAll(['batchId', 'chunkIndex', 'count', 'records', 'ownerUid', 'createdAt'])
+            && data.keys().hasOnly(['batchId', 'chunkIndex', 'count', 'records', 'ownerUid', 'createdAt'])
+            && data.count <= 450
+            && data.records is list && data.records.size() == data.count && data.records.size() <= 450
+            && data.records[0] is map
+          )
+        );
+    }
+
+    function isValidGeoOverrideBatch(data, geoId) {
+      return data.id is string && data.id == geoId && isValidId(data.id)
+        && data.active is bool
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && isValidId(data.ownerUid)
+        && data.createdAt == request.time
+        && (
+          (
+            data.keys().hasAll(['id', 'active', 'codec', 'count', 'payload', 'ownerUid', 'createdAt'])
+            && data.keys().hasOnly(['id', 'active', 'codec', 'count', 'payload', 'ownerUid', 'createdAt'])
+            && data.codec is string && data.codec == 'gzip-v1'
+            && data.count is int && data.count > 0 && data.count <= 50000
+            && data.payload is bytes && data.payload.size() > 0 && data.payload.size() <= 900000
+          )
+          ||
+          (
+            data.keys().hasAll(['id', 'active', 'entries', 'ownerUid', 'createdAt'])
+            && data.keys().hasOnly(['id', 'active', 'entries', 'ownerUid', 'createdAt'])
+            && data.entries is list && data.entries.size() > 0 && data.entries.size() <= 600
+            && data.entries[0] is map
+          )
+        );
+    }
+
+    // 4. Collection rules
+
+    // Health-check doc & site configuration
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    match /site_config/{configId} {
+      allow get: if configId == 'public';
+      allow list: if isAdmin();
+      allow create: if isAdmin() && configId == 'public' && isValidSiteConfig(incoming());
+      allow update: if isAdmin() && configId == 'public' && isValidSiteConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'noticeEnabled', 'noticeText', 'bkashNumber', 'nagadNumber',
+          'whatsappNumber', 'offlinePublicKeyJson', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /access_keys/{keyCode} {
+      // Anyone knowing the exact secret keyCode can look up that single key; only admin can list all keys.
+      allow get: if isValidId(keyCode);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(keyCode) && isValidAccessKey(incoming(), keyCode)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(keyCode) && isValidAccessKey(incoming(), keyCode)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdAtMs == existing().createdAtMs
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'durationLabel', 'durationMs', 'revoked', 'boundDeviceId',
+          'activatedAtMs', 'expiresAtMs', 'offlineToken', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(keyCode);
+    }
+
+    match /voter_batches/{batchId} {
+      allow get: if isValidId(batchId) && (existing().isPublicCatalog == true || isAdmin());
+      allow list: if existing().isPublicCatalog == true || isAdmin();
+      allow create: if isAdmin() && isValidId(batchId) && isValidVoterBatch(incoming(), batchId);
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(batchId);
+
+      match /chunks/{chunkId} {
+        allow get: if isValidId(batchId) && isValidId(chunkId)
+          && exists(/databases/$(database)/documents/voter_batches/$(batchId))
+          && (get(/databases/$(database)/documents/voter_batches/$(batchId)).data.isPublicCatalog == true || isAdmin());
+        allow list: if isAdmin();
+        allow create: if isAdmin() && isValidId(batchId) && isValidId(chunkId)
+          && exists(/databases/$(database)/documents/voter_batches/$(batchId))
+          && isValidVoterChunk(incoming(), batchId);
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(batchId) && isValidId(chunkId);
+      }
+    }
+
+    match /geo_override_batches/{geoId} {
+      allow get: if isValidId(geoId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(geoId) && isValidGeoOverrideBatch(incoming(), geoId);
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(geoId);
+    }
+  }
+}

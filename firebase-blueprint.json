@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public site notice, payment/contact numbers, and offline key verification public JWK.",
+      "type": "object",
+      "properties": {
+        "noticeEnabled": { "type": "boolean" },
+        "noticeText": { "type": "string", "maxLength": 500 },
+        "bkashNumber": { "type": "string", "maxLength": 20, "pattern": "^[0-9+\\-]{6,20}$" },
+        "nagadNumber": { "type": "string", "maxLength": 20, "pattern": "^[0-9+\\-]{6,20}$" },
+        "whatsappNumber": { "type": "string", "maxLength": 20, "pattern": "^[0-9+\\-]{6,20}$" },
+        "offlinePublicKeyJson": { "type": "string", "maxLength": 2000 },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["noticeEnabled", "noticeText", "bkashNumber", "nagadNumber", "whatsappNumber", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified administrator allowlist record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "AccessKey": {
+      "title": "AccessKey",
+      "description": "Single-device access key (timed or lifetime) with optional bound offline token.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[A-Z0-9_\\-]+$" },
+        "durationLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "durationMs": { "type": "integer" },
+        "createdAtMs": { "type": "integer" },
+        "revoked": { "type": "boolean" },
+        "boundDeviceId": { "type": "string", "maxLength": 80 },
+        "activatedAtMs": { "type": "integer" },
+        "expiresAtMs": { "type": "integer" },
+        "offlineToken": { "type": "string", "maxLength": 1200 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "durationLabel", "createdAtMs", "revoked", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "VoterBatch": {
+      "title": "VoterBatch",
+      "description": "Metadata for an uploaded CSV/Excel/PDF voter list batch without artificial record/chunk limits.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "uploadedAt": { "type": "integer" },
+        "recordCount": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "seatId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "seatLabel": { "type": "string", "maxLength": 120 },
+        "district": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "upazila": { "type": "string", "maxLength": 120 },
+        "union": { "type": "string", "maxLength": 120 },
+        "isPublicCatalog": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fileName", "uploadedAt", "recordCount", "chunkCount", "seatId", "district", "isPublicCatalog", "ownerUid", "createdAt"]
+    },
+    "VoterChunk": {
+      "title": "VoterChunk",
+      "description": "Paginated chunk of voter records inside a VoterBatch (supports native gzipped Bytes payload or legacy records array).",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chunkIndex": { "type": "integer" },
+        "count": { "type": "integer" },
+        "codec": { "type": "string", "enum": ["gzip-v1"] },
+        "payload": { "type": "string", "format": "byte" },
+        "records": { "type": "array" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "chunkIndex", "count", "ownerUid", "createdAt"]
+    },
+    "GeoOverrideBatch": {
+      "title": "GeoOverrideBatch",
+      "description": "Geographic hierarchy override entries (supports native gzipped Bytes payload or legacy entries array).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "codec": { "type": "string", "enum": ["gzip-v1"] },
+        "count": { "type": "integer" },
+        "payload": { "type": "string", "format": "byte" },
+        "entries": { "type": "array" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "active", "ownerUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public site configuration document (public)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role documents."
+    },
+    "/access_keys/{keyCode}": {
+      "schema": { "$ref": "#/entities/AccessKey" },
+      "description": "Issued single-device access keys persisted across restarts."
+    },
+    "/voter_batches/{batchId}": {
+      "schema": { "$ref": "#/entities/VoterBatch" },
+      "description": "Uploaded CSV/Excel/PDF voter list batch metadata."
+    },
+    "/voter_batches/{batchId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/VoterChunk" },
+      "description": "Chunked voter records belonging to a batch."
+    },
+    "/geo_override_batches/{geoId}": {
+      "schema": { "$ref": "#/entities/GeoOverrideBatch" },
+      "description": "Uploaded geographic override batches."
+    }
+  }
+}

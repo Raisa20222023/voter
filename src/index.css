@@ -1,0 +1,600 @@
+@import "tailwindcss";
+
+:root {
+  --font-bn: "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif;
+  --font-mono-bn: "IBM Plex Mono", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-bn);
+    background-color: #f0f6f4;
+    color: #102a43;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums lining-nums;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    font-family: inherit;
+  }
+}
+
+.font-mono {
+  font-family: var(--font-mono-bn);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: 0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+@keyframes smOrbFloatA {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(28px, -24px) scale(1.12);
+  }
+}
+
+@keyframes smOrbFloatB {
+  0%, 100% {
+    transform: translate(0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate(-26px, 22px) scale(0.94);
+  }
+}
+
+@keyframes smRingSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes smRingSpinReverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes smBadgePop {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.6) translateY(14px);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1.06) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes smPulseRing {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes smTitleReveal {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(20px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes smProgressFill {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes smParticleRise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.6);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-76px) scale(1.1);
+  }
+}
+
+@keyframes smAppReveal {
+  0% { opacity: 0.92; }
+  100% { opacity: 1; }
+}
+
+@keyframes smClockColonBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
+@keyframes smLivePing {
+  75%, 100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes smModalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes smIndeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+@keyframes smCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smScanBeam {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(34px);
+    opacity: 1;
+  }
+}
+
+@keyframes smLedgerWave {
+  0%, 100% {
+    transform: scaleX(0.45);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.sm-orb-a { animation: 5.5s ease-in-out infinite smOrbFloatA; }
+.sm-orb-b { animation: 6.2s ease-in-out infinite smOrbFloatB; }
+.sm-ring-spin { animation: 4.2s linear infinite smRingSpin; }
+.sm-ring-spin-reverse { animation: 1.6s linear infinite smRingSpinReverse; }
+.sm-badge-pop { animation: 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards smBadgePop; }
+.sm-pulse-ring { animation: 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite smPulseRing; }
+.sm-title-reveal { opacity: 0; animation: 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards smTitleReveal; }
+.sm-subtitle-reveal { opacity: 0; animation: 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards smTitleReveal; }
+.sm-text-shimmer { background-size: 220% 220%; animation: 2.8s ease-in-out infinite smShimmer; }
+.sm-progress-fill { transform-origin: 0; animation: 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards smProgressFill; }
+.sm-particle { animation: 2.4s ease-out infinite smParticleRise; }
+.sm-app-reveal { animation: 0.4s ease-out smAppReveal; }
+.sm-clock-colon { animation: 1s step-end infinite smClockColonBlink; }
+.sm-live-ping { animation: 1.8s cubic-bezier(0, 0, 0.2, 1) infinite smLivePing; }
+.sm-modal-pop { animation: 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards smModalPop; }
+.sm-indeterminate-bar { animation: 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite smIndeterminate; }
+.sm-card-enter { opacity: 0; animation: 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards smCardEnter; }
+.sm-scan-beam { animation: 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite smScanBeam; }
+.sm-ledger-wave { transform-origin: left center; animation: 1.4s ease-in-out infinite smLedgerWave; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-orb-a,
+  .sm-orb-b,
+  .sm-ring-spin,
+  .sm-ring-spin-reverse,
+  .sm-pulse-ring,
+  .sm-text-shimmer,
+  .sm-particle,
+  .sm-clock-colon,
+  .sm-live-ping,
+  .sm-indeterminate-bar,
+  .sm-scan-beam,
+  .sm-ledger-wave {
+    animation: none !important;
+  }
+  .sm-badge-pop,
+  .sm-title-reveal,
+  .sm-subtitle-reveal,
+  .sm-card-enter {
+    opacity: 1 !important;
+    filter: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.sm-a4-print-root {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 5mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > *:not(#sm-a4-print-root) {
+    display: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #sm-a4-print-root {
+    display: block !important;
+    width: 200mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    font-family: var(--font-bn) !important;
+    color: #0f241f !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .sm-a4-page {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    column-gap: 3mm;
+    row-gap: 2.5mm;
+    width: 200mm;
+    height: 286mm;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .sm-a4-page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .sm-a4-slip-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 0.35mm dashed #94a3b8;
+    border-radius: 2mm;
+    padding: 1.4mm;
+    overflow: hidden;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .sm-a4-slip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.8mm;
+    border-radius: 1.6mm;
+    padding: 1.4mm 2.2mm;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .sm-a4-slip-header-text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .sm-a4-slip-title {
+    font-size: 9pt;
+    font-weight: 800;
+    line-height: 1.18;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sm-a4-slip-loc {
+    font-size: 6.2pt;
+    font-weight: 500;
+    line-height: 1.2;
+    opacity: 0.92;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 0.25mm;
+  }
+
+  .sm-a4-slip-serial {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 1.4mm;
+    padding: 0.6mm 1.9mm;
+    text-align: center;
+    min-width: 14.5mm;
+  }
+
+  .sm-a4-slip-serial-label {
+    font-size: 5.2pt;
+    font-weight: 600;
+    line-height: 1.1;
+    opacity: 0.92;
+  }
+
+  .sm-a4-slip-serial-num {
+    font-family: var(--font-mono-bn);
+    font-size: 11pt;
+    font-weight: 800;
+    line-height: 1.12;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .sm-a4-slip-body {
+    display: flex;
+    gap: 1.6mm;
+    flex: 1;
+    min-height: 0;
+    margin-top: 1.1mm;
+  }
+
+  .sm-a4-slip-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9mm;
+  }
+
+  .sm-a4-name-box {
+    border-radius: 1.4mm;
+    padding: 1mm 1.8mm;
+    flex-shrink: 0;
+  }
+
+  .sm-a4-name-label {
+    font-size: 5.4pt;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .sm-a4-name-val {
+    font-size: 9.2pt;
+    font-weight: 800;
+    line-height: 1.18;
+    color: #0f241f;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sm-a4-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5mm;
+    padding: 0 0.5mm;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .sm-a4-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1mm;
+    border-bottom: 0.2mm solid #e5eeea;
+    padding-bottom: 0.45mm;
+    font-size: 6.7pt;
+    line-height: 1.22;
+  }
+
+  .sm-a4-row:last-child {
+    border-bottom: none;
+  }
+
+  .sm-a4-row-k {
+    flex-shrink: 0;
+    width: 12mm;
+    font-weight: 700;
+    color: #536e67;
+  }
+
+  .sm-a4-row-v {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    color: #0f241f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sm-a4-mono {
+    font-family: var(--font-mono-bn);
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .sm-a4-clamp-2 {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .sm-a4-sidebar {
+    width: 21mm;
+    flex-shrink: 0;
+    border: 0.25mm solid #b8d7d0;
+    border-radius: 1.6mm;
+    padding: 1mm 0.8mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7mm;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .sm-a4-photo {
+    width: 11mm;
+    height: 11mm;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 0.45mm solid #0f766e;
+    flex-shrink: 0;
+  }
+
+  .sm-a4-symbol-ring {
+    width: 9.5mm;
+    height: 9.5mm;
+    border-radius: 50%;
+    border: 0.25mm solid #b8d7d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.8mm;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .sm-a4-symbol-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .sm-a4-symbol-label {
+    font-size: 5.7pt;
+    font-weight: 700;
+    line-height: 1.1;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sm-a4-cand-name {
+    font-size: 6pt;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #0f241f;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sm-a4-center-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6mm;
+    border: 0.25mm solid #b8d7d0;
+    border-radius: 1.5mm;
+    padding: 1mm 1.8mm;
+    margin-top: 1mm;
+    flex-shrink: 0;
+  }
+
+  .sm-a4-center-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .sm-a4-center-label {
+    font-size: 5.4pt;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .sm-a4-center-val {
+    font-size: 6.7pt;
+    font-weight: 700;
+    color: #0f241f;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sm-a4-center-meta {
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .sm-a4-postcode {
+    font-size: 5.6pt;
+    font-weight: 600;
+    color: #4e6962;
+    line-height: 1.15;
+  }
+
+  .sm-a4-booth {
+    font-size: 6.2pt;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .sm-a4-footer {
+    font-size: 5.2pt;
+    font-weight: 600;
+    color: #536e67;
+    text-align: center;
+    line-height: 1.1;
+    margin-top: 0.7mm;
+    flex-shrink: 0;
+  }
+}

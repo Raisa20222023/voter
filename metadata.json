@@ -1,0 +1,6 @@
+{
+  "name": "SM ভোটার সার্চ",
+  "description": "SM ভোটার সার্চ — নাম, পিতা-মাতার নাম, ইউনিয়ন, ওয়ার্ড বা ভোটার নম্বর দিয়ে দ্রুত ভোটার তথ্য অনুসন্ধান ও স্লিপ জেনারেটর।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
