@@ -457,13 +457,50 @@ export default function App() {
     }
   };
 
-  // Hydrate persistent IndexedDB uploaded voters, sync cloud voter batches, and check expired key blacklist
+  // Hydrate persistent IndexedDB uploaded voters and check expired key blacklist
   useEffect(() => {
+    let active = true;
+    void hydrateIdbStore()
+      .then(async () => {
+        if (!active) return;
+        invalidateVoterCaches();
+        startTransition(() => {
+          setCustomCount(getTotalUploadedVotersCount());
+        });
+        setHydratingLocal(false);
+        if (accessState.unlocked && accessState.savedCode) {
+          const expiredSet = await getAllExpiredKeys();
+          if (expiredSet.has(accessState.savedCode.toUpperCase())) {
+            triggerAutoRestart(
+              'এই এক্সেস কি-টির মেয়াদ শেষ হয়ে গেছে। অটো লগআউট ও রিস্টার্ট হচ্ছে — নতুন কি দিয়ে প্রবেশ করুন।',
+              accessState.savedCode
+            );
+            return;
+          }
+        }
+      })
+      .catch(() => {
+        if (active) setHydratingLocal(false);
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Download voter batches only for an unlocked device or a logged-in admin (the server enforces this too)
+  useEffect(() => {
+    if (hydratingLocal || (!accessState.unlocked && !adminToken)) return;
     let active = true;
     const runCloudVoterSync = async () => {
       if (typeof navigator !== 'undefined' && !navigator.onLine) return;
       try {
         const res = await syncVoterDataFromCloud({
+          access: accessState.unlocked
+            ? { code: accessState.savedCode, deviceCode }
+            : undefined,
+          adminToken,
           onProgress: (p) => {
             if (!active) return;
             setCloudProgress(p);
@@ -494,40 +531,18 @@ export default function App() {
       }
     };
 
-    void hydrateIdbStore()
-      .then(async () => {
-        if (!active) return;
-        invalidateVoterCaches();
-        startTransition(() => {
-          setCustomCount(getTotalUploadedVotersCount());
-        });
-        setHydratingLocal(false);
-        if (accessState.unlocked && accessState.savedCode) {
-          const expiredSet = await getAllExpiredKeys();
-          if (expiredSet.has(accessState.savedCode.toUpperCase())) {
-            triggerAutoRestart(
-              'এই এক্সেস কি-টির মেয়াদ শেষ হয়ে গেছে। অটো লগআউট ও রিস্টার্ট হচ্ছে — নতুন কি দিয়ে প্রবেশ করুন।',
-              accessState.savedCode
-            );
-            return;
-          }
-        }
-        void runCloudVoterSync();
-      })
-      .catch(() => {
-        if (active) setHydratingLocal(false);
-      });
-
+    void runCloudVoterSync();
     const handleReconnectSync = () => {
       void runCloudVoterSync();
     };
     window.addEventListener('online', handleReconnectSync);
     return () => {
       active = false;
+      setCloudProgress(null);
       window.removeEventListener('online', handleReconnectSync);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [hydratingLocal, accessState.unlocked, accessState.savedCode, adminToken]);
 
   // Track online/offline connectivity status
   useEffect(() => {
@@ -1711,6 +1726,7 @@ export default function App() {
         <AdminModal
           initialTab={adminTab}
           adminToken={adminToken}
+          dataVersion={customCount}
           settings={siteSettings}
           defaultDivision={filters.division}
           defaultDistrict={filters.district}
